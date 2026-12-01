@@ -18,5 +18,18 @@ services:
       interval: 3s
       retries: 20
 
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://dining:${POSTGRES_PASSWORD:-dining}@db:5432/hall_dining
+      TOKEN_SECRET: ${TOKEN_SECRET:-change-me-before-deploying}
+      BILLING_STRATEGY: ${BILLING_STRATEGY:-per-meal}
+      TZ: Asia/Dhaka
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
 volumes:
   pgdata:
