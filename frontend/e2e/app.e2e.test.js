@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { Builder, By, until } from 'selenium-webdriver';
 import chrome from 'selenium-webdriver/chrome.js';
 
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:8080';
+const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:8080';
 
 describe('hall dining in a real browser', () => {
   let driver;
