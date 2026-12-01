@@ -22,7 +22,7 @@ member's bill and tracks who has paid.
 - **Backend:** Node.js, Express 5
 - **Database:** PostgreSQL 16, queries and schema with Drizzle ORM
 - **Tests:** Vitest (unit, with mocks), Selenium WebDriver (end to end)
-- **Containers:** Docker Compose runs Postgres, the API and the web app
+- **Containers:** Docker Compose runs Postgres and one app image that serves both the API and the frontend
 - **CI:** GitHub Actions
 
 ## Running it
@@ -37,6 +37,23 @@ Open http://localhost:8080. Register once to create the manager account, then re
 
 Postgres runs the Drizzle migration in `backend/drizzle/` the first time its data volume is created.
 To start over with an empty database: `docker compose down -v`.
+If port 5432 is already taken on your machine, run with `DB_PORT=5433 docker compose up --build`.
+
+### The app image
+
+The `Dockerfile` at the repo root is built to be as small as possible (about 33 MB on disk, 21 MB compressed):
+
+- **One image instead of two:** the API serves the built frontend, so there is no nginx image.
+- **No `node_modules`:** esbuild bundles the API and its dependencies into one minified ~1 MB file (`npm run build` in `backend/`).
+- **`FROM scratch`:** the runtime has no shell, package manager or busybox. It contains only Alpine's
+  Node.js binary, exactly the shared libraries it links against (found with `ldd`), and ICU data
+  (so `TZ` and `Intl` work without tzdata).
+- **UPX:** the Node binary is packed from 49 MB to 11 MB. The cost is about 0.5 s extra startup.
+- **Allowlist `.dockerignore`:** only the files the build copies are sent to Docker.
+- Runs as the unprivileged user 65534 (`nobody`), and handles `SIGTERM` so `docker stop` is instant.
+
+Because there is no shell in the image, `docker compose exec app sh` does not work. Debug with
+`docker compose logs app`, or run the API locally with `npm run dev`.
 
 For development (hot reload), run only the database in Docker:
 
