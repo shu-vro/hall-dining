@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dining
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dining}
+      POSTGRES_DB: hall_dining
+      TZ: Asia/Dhaka
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Postgres runs every .sql file here the first time the data volume is created,
+      # so the Drizzle migration builds the schema inside the container.
+      - ./backend/drizzle:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dining -d hall_dining"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  pgdata:
