@@ -6,8 +6,12 @@ import { createUserRepo, createUserService } from './modules/users.js';
 import { createMealRepo, createMealService } from './modules/meals.js';
 import { createExpenseRepo, createExpenseService } from './modules/expenses.js';
 import { createBillingRepo, createBillingService, createBillingStrategy } from './modules/billing.js';
+import { createNoticeRepo, createNoticeService } from './modules/notices.js';
+import { createActivityRepo, subscribeActivity } from './modules/activity.js';
 
 const db = getDb();
+const activityRepo = createActivityRepo(db);
+subscribeActivity(events, activityRepo);
 
 const services = {
   users: createUserService({ repo: createUserRepo(db), tokenSecret: config.tokenSecret, tokenTtlHours: config.tokenTtlHours }),
@@ -17,6 +21,8 @@ const services = {
     repo: createBillingRepo(db),
     strategy: createBillingStrategy(config.billingStrategy, { fixedCharge: config.fixedCharge }),
   }),
+  notices: createNoticeService({ repo: createNoticeRepo(db), events }),
+  activity: activityRepo,
 };
 
 createApp({ services, tokenSecret: config.tokenSecret }).listen(config.port, () =>
