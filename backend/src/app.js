@@ -3,6 +3,7 @@ import { errorHandler, authenticate } from './lib/http.js';
 import { usersRouter } from './modules/users.js';
 import { mealsRouter } from './modules/meals.js';
 import { expensesRouter } from './modules/expenses.js';
+import { billingRouter } from './modules/billing.js';
 
 export function createApp({ services, tokenSecret }) {
   const app = express();
@@ -13,6 +14,7 @@ export function createApp({ services, tokenSecret }) {
   app.use('/api/users', usersRouter(services.users, auth));
   app.use('/api/meals', mealsRouter(services.meals, auth));
   app.use('/api/expenses', expensesRouter(services.expenses, auth));
+  app.use('/api/billing', billingRouter(services.billing, auth));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(errorHandler);
