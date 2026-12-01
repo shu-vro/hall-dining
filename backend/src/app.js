@@ -8,7 +8,8 @@ import { paymentsRouter } from './modules/payments.js';
 import { noticesRouter } from './modules/notices.js';
 import { activityRouter } from './modules/activity.js';
 
-export function createApp({ services, tokenSecret }) {
+// staticDir: the built frontend. In Docker the API serves it too, so no separate web server image is needed.
+export function createApp({ services, tokenSecret, staticDir }) {
   const app = express();
   app.use(express.json());
   const auth = authenticate(tokenSecret);
@@ -23,6 +24,7 @@ export function createApp({ services, tokenSecret }) {
   app.use('/api/activity', activityRouter(services.activity, auth));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+  if (staticDir) app.use(express.static(staticDir, { maxAge: '1h' }));
   app.use(errorHandler);
   return app;
 }
