@@ -31,5 +31,12 @@ services:
     ports:
       - "3000:3000"
 
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
 volumes:
   pgdata:
