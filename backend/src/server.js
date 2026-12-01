@@ -6,6 +6,7 @@ import { createUserRepo, createUserService } from './modules/users.js';
 import { createMealRepo, createMealService } from './modules/meals.js';
 import { createExpenseRepo, createExpenseService } from './modules/expenses.js';
 import { createBillingRepo, createBillingService, createBillingStrategy } from './modules/billing.js';
+import { createPaymentRepo, createPaymentService, CashGateway, BkashAdapter, FakeBkashClient } from './modules/payments.js';
 
 const db = getDb();
 
@@ -16,6 +17,11 @@ const services = {
   billing: createBillingService({
     repo: createBillingRepo(db),
     strategy: createBillingStrategy(config.billingStrategy, { fixedCharge: config.fixedCharge }),
+  }),
+  payments: createPaymentService({
+    repo: createPaymentRepo(db),
+    events,
+    gateways: { cash: new CashGateway(), bkash: new BkashAdapter(new FakeBkashClient()) },
   }),
 };
 
