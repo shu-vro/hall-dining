@@ -62,6 +62,14 @@ describe('billing service', () => {
     expect(report.bills[0].amount).toBe(999.99);
   });
 
+  // Regression: at the start of a month nobody has eaten yet and the rate came out as NaN/Infinity.
+  it('gives a zero meal rate when no meals were taken', async () => {
+    const repo = mockRepo({ totalExpense: 1850, mealCounts: [{ userId: 1, name: 'Nila', meals: 0 }] });
+    const report = await createBillingService({ repo, strategy: new PerMealStrategy() }).monthly('2026-12');
+    expect(report.mealRate).toBe(0);
+    expect(report.bills[0]).toMatchObject({ amount: 0, due: 0 });
+  });
+
   it('uses whichever strategy it was given', async () => {
     const repo = mockRepo({ totalExpense: 2000, mealCounts });
     const report = await createBillingService({ repo, strategy: new FixedPlusMealStrategy(300) }).monthly('2026-12');
