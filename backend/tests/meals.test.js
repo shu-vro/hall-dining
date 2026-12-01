@@ -34,6 +34,17 @@ describe('meal service', () => {
     expect(repo.upsert).not.toHaveBeenCalled();
   });
 
+  // Boundary values around 10 PM: one second before is allowed, exactly 10 PM is not.
+  it('allows a change one second before the cutoff', async () => {
+    now = new Date(2026, 11, 4, 21, 59, 59);
+    await expect(service.toggle(1, '2026-12-05', true)).resolves.toBeDefined();
+  });
+
+  it('refuses a change exactly at the cutoff', async () => {
+    now = new Date(2026, 11, 4, 22, 0, 0);
+    await expect(service.toggle(1, '2026-12-05', true)).rejects.toMatchObject({ status: 409 });
+  });
+
   it('refuses changes for a past day', async () => {
     await expect(service.toggle(1, '2026-12-01', true)).rejects.toMatchObject({ status: 409 });
   });
