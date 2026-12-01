@@ -18,6 +18,7 @@ export function subscribeActivity(events, repo) {
   events.on('meal:toggled', (e) => log('meal', `Member #${e.userId} turned ${e.isOn ? 'on' : 'off'} the meal for ${e.date}`));
   events.on('expense:added', (e) => log('expense', `Expense: ${e.item}, ৳${e.amount}`));
   events.on('notice:posted', (e) => log('notice', `Notice: ${e.title}`));
+  events.on('payment:recorded', (e) => log('payment', `Member #${e.userId} paid ৳${e.amount} by ${e.method}`));
 }
 
 export function activityRouter(repo, auth) {
