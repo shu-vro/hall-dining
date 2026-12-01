@@ -49,7 +49,9 @@ export function createTokenRepo(db) {
           date: fests.date,
           meal: fests.meal,
           price: fests.price,
-          bought: sql`exists (select 1 from ${mealTokens} where ${mealTokens.festId} = ${fests.id} and ${mealTokens.userId} = ${userId})`.mapWith(Boolean),
+          // Written with table names: inside a select list Drizzle prints columns unqualified, so
+          // "fest_id" = "id" would compare against meal_tokens.id and never match.
+          bought: sql`exists (select 1 from meal_tokens t where t.fest_id = fests.id and t.user_id = ${userId})`.mapWith(Boolean),
         })
         .from(fests)
         .where(gte(fests.date, today))
