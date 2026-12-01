@@ -1,10 +1,11 @@
 import express from 'express';
 import { errorHandler, authenticate } from './lib/http.js';
 import { usersRouter } from './modules/users.js';
-import { mealsRouter } from './modules/meals.js';
+import { settingsRouter } from './modules/settings.js';
+import { walletRouter } from './modules/wallet.js';
+import { tokensRouter } from './modules/tokens.js';
 import { expensesRouter } from './modules/expenses.js';
-import { billingRouter } from './modules/billing.js';
-import { paymentsRouter } from './modules/payments.js';
+import { reportsRouter } from './modules/reports.js';
 import { noticesRouter } from './modules/notices.js';
 import { activityRouter } from './modules/activity.js';
 
@@ -16,10 +17,11 @@ export function createApp({ services, tokenSecret, staticDir }) {
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
   app.use('/api/users', usersRouter(services.users, auth));
-  app.use('/api/meals', mealsRouter(services.meals, auth));
+  app.use('/api/settings', settingsRouter(services.settings, auth));
+  app.use('/api/wallet', walletRouter(services.wallet, auth));
+  app.use('/api/tokens', tokensRouter(services.tokens, auth));
   app.use('/api/expenses', expensesRouter(services.expenses, auth));
-  app.use('/api/billing', billingRouter(services.billing, auth));
-  app.use('/api/payments', paymentsRouter(services.payments, auth));
+  app.use('/api/reports', reportsRouter(services.reports, auth));
   app.use('/api/notices', noticesRouter(services.notices, auth));
   app.use('/api/activity', activityRouter(services.activity, auth));
 

@@ -3,10 +3,12 @@ import { config } from './config.js';
 import { getDb } from './db/index.js';
 import { events } from './lib/events.js';
 import { createUserRepo, createUserService } from './modules/users.js';
-import { createMealRepo, createMealService } from './modules/meals.js';
+import { createSettingsRepo, createSettingsService } from './modules/settings.js';
+import { createWalletRepo, createWalletService } from './modules/wallet.js';
+import { createTokenRepo, createTokenService } from './modules/tokens.js';
+import { BkashAdapter, FakeBkashClient } from './modules/gateways.js';
 import { createExpenseRepo, createExpenseService } from './modules/expenses.js';
-import { createBillingRepo, createBillingService, createBillingStrategy } from './modules/billing.js';
-import { createPaymentRepo, createPaymentService, CashGateway, BkashAdapter, FakeBkashClient } from './modules/payments.js';
+import { createReportRepo, createReportService } from './modules/reports.js';
 import { createNoticeRepo, createNoticeService } from './modules/notices.js';
 import { createActivityRepo, subscribeActivity } from './modules/activity.js';
 
@@ -14,19 +16,22 @@ const db = getDb();
 const activityRepo = createActivityRepo(db);
 subscribeActivity(events, activityRepo);
 
+const userRepo = createUserRepo(db);
+const settings = createSettingsService({ repo: createSettingsRepo(db), events });
+
 const services = {
-  users: createUserService({ repo: createUserRepo(db), tokenSecret: config.tokenSecret, tokenTtlHours: config.tokenTtlHours }),
-  meals: createMealService({ repo: createMealRepo(db), events, cutoffHours: config.mealCutoffHours }),
-  expenses: createExpenseService({ repo: createExpenseRepo(db), events }),
-  billing: createBillingService({
-    repo: createBillingRepo(db),
-    strategy: createBillingStrategy(config.billingStrategy, { fixedCharge: config.fixedCharge }),
-  }),
-  payments: createPaymentService({
-    repo: createPaymentRepo(db),
+  users: createUserService({ repo: userRepo, tokenSecret: config.tokenSecret, tokenTtlHours: config.tokenTtlHours }),
+  settings,
+  wallet: createWalletService({
+    repo: createWalletRepo(db),
+    users: userRepo,
+    settings,
+    gateways: { bkash: new BkashAdapter(new FakeBkashClient()) },
     events,
-    gateways: { cash: new CashGateway(), bkash: new BkashAdapter(new FakeBkashClient()) },
   }),
+  tokens: createTokenService({ repo: createTokenRepo(db), settings, events, cutoffHours: config.mealCutoffHours }),
+  expenses: createExpenseService({ repo: createExpenseRepo(db), events }),
+  reports: createReportService({ repo: createReportRepo(db) }),
   notices: createNoticeService({ repo: createNoticeRepo(db), events }),
   activity: activityRepo,
 };
