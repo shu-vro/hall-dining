@@ -14,6 +14,7 @@ describe('activity log (observer)', () => {
     ['meal:toggled', { userId: 3, date: '2026-12-05', isOn: false }, { type: 'meal', message: 'Member #3 turned off the meal for 2026-12-05' }],
     ['expense:added', { item: 'Rice 25kg', amount: 1850 }, { type: 'expense', message: 'Expense: Rice 25kg, ৳1850' }],
     ['notice:posted', { title: 'Feast on Friday' }, { type: 'notice', message: 'Notice: Feast on Friday' }],
+    ['payment:recorded', { userId: 3, amount: 1500, method: 'bkash' }, { type: 'payment', message: 'Member #3 paid ৳1500 by bkash' }],
   ])('records %s', (event, payload, expected) => {
     const { events, repo } = setup();
     events.emit(event, payload);
