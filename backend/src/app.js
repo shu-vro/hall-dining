@@ -5,6 +5,8 @@ import { mealsRouter } from './modules/meals.js';
 import { expensesRouter } from './modules/expenses.js';
 import { billingRouter } from './modules/billing.js';
 import { paymentsRouter } from './modules/payments.js';
+import { noticesRouter } from './modules/notices.js';
+import { activityRouter } from './modules/activity.js';
 
 export function createApp({ services, tokenSecret }) {
   const app = express();
@@ -17,6 +19,8 @@ export function createApp({ services, tokenSecret }) {
   app.use('/api/expenses', expensesRouter(services.expenses, auth));
   app.use('/api/billing', billingRouter(services.billing, auth));
   app.use('/api/payments', paymentsRouter(services.payments, auth));
+  app.use('/api/notices', noticesRouter(services.notices, auth));
+  app.use('/api/activity', activityRouter(services.activity, auth));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(errorHandler);
