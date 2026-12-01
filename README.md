@@ -63,6 +63,20 @@ cd backend && npm install && npm run dev      # API on :3000
 cd frontend && npm install && npm run dev     # web on :5173, proxies /api to :3000
 ```
 
+### Without Docker
+
+With a local PostgreSQL (for example `brew install postgresql@18`):
+
+```bash
+createdb hall_dining
+export DATABASE_URL=postgres://$USER@localhost:5432/hall_dining
+cd backend && npm install && npm run db:migrate && npm run dev   # API on :3000
+cd frontend && npm install && npm run dev                        # web on :5173
+```
+
+`npm run db:migrate` applies the same Drizzle migration that Docker loads on first start.
+Do not run it against the Docker database, which already has the tables.
+
 ### Configuration
 
 | Variable | Default | Meaning |
