@@ -77,7 +77,8 @@ export function createBillingService({ repo, strategy }) {
         repo.paidByUser(month),
       ]);
       const totalMeals = mealCounts.reduce((sum, r) => sum + r.meals, 0);
-      const mealRate = round2(totalExpense / totalMeals);
+      // With no meals yet there is nothing to split the expense over.
+      const mealRate = totalMeals > 0 ? round2(totalExpense / totalMeals) : 0;
       const bills = mealCounts.map(({ userId, name, meals }) => {
         const amount = round2(strategy.charge({ meals, mealRate }));
         const userPaid = paid.get(userId) ?? 0;
