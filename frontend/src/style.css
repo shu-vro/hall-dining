@@ -1,0 +1,156 @@
+:root {
+  --ink: #1f2933;
+  --muted: #65717d;
+  --line: #d9dee3;
+  --accent: #0b7a5a;
+  --danger: #b42318;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: #f6f7f5;
+}
+
+body {
+  margin: 0;
+}
+
+#app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 0.5rem 0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+
+nav button {
+  background: none;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+nav button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+button {
+  font: inherit;
+  padding: 0.45rem 0.9rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+form.row {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.auth {
+  max-width: 360px;
+  margin: 2rem auto;
+}
+
+.flash {
+  min-height: 1.2em;
+  color: var(--accent);
+}
+
+.flash.error,
+.due {
+  color: var(--danger);
+}
+
+.hint,
+small {
+  color: var(--muted);
+}
+
+.meals {
+  list-style: none;
+  padding: 0;
+}
+
+.meals li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 0.4rem 1.5rem;
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.notice {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+
+.notice h3 {
+  margin: 0;
+}
+
+.activity {
+  padding-left: 1rem;
+}
+
+.tag {
+  font-size: 0.8em;
+  color: var(--accent);
+  text-transform: capitalize;
+}
