@@ -43,7 +43,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Start Postgres, API and web in Docker
-        run: docker compose up -d --build --wait
+        # Cutoff 0 keeps token sales open whatever time the runner starts.
+        run: MEAL_CUTOFF_HOURS=0 docker compose up -d --build --wait
       - uses: actions/setup-node@v4
         with:
           node-version: 22

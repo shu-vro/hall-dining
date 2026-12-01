@@ -24,7 +24,7 @@ services:
     environment:
       DATABASE_URL: postgres://dining:${POSTGRES_PASSWORD:-dining}@db:5432/hall_dining
       TOKEN_SECRET: ${TOKEN_SECRET:-change-me-before-deploying}
-      BILLING_STRATEGY: ${BILLING_STRATEGY:-per-meal}
+      MEAL_CUTOFF_HOURS: ${MEAL_CUTOFF_HOURS:-2}
       TZ: Asia/Dhaka
     depends_on:
       db:
