@@ -34,7 +34,7 @@ export function createMealService({ repo, events, clock = () => new Date(), cuto
     async toggle(userId, date, isOn) {
       if (!isDate(date)) throw new HttpError(400, 'Date must look like YYYY-MM-DD');
       if (typeof isOn !== 'boolean') throw new HttpError(400, 'isOn must be true or false');
-      if (clock() > cutoffFor(date, cutoffHours)) throw new HttpError(409, 'The cutoff for this day has passed');
+      if (clock() >= cutoffFor(date, cutoffHours)) throw new HttpError(409, 'The cutoff for this day has passed');
       const meal = await repo.upsert(userId, date, isOn);
       events?.emit('meal:toggled', { userId, date, isOn });
       return meal;
