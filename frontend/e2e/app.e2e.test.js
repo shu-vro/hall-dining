@@ -33,29 +33,38 @@ describe('hall dining in a real browser', () => {
     expect(await flashText()).toContain(email);
   });
 
-  it('logs in and lands on the meals screen', async () => {
+  it('logs in and lands on the dining screen', async () => {
     const form = await driver.findElement(By.css('#login'));
     await form.findElement(By.name('email')).sendKeys(email);
     await form.findElement(By.name('password')).sendKeys(password);
     await form.findElement(By.css('button')).click();
     await driver.wait(until.elementLocated(By.css('header')), 10_000);
     expect(await driver.findElement(By.css('header')).getText()).toContain('E2E Student');
-    await driver.wait(until.elementLocated(By.css('input[data-date]')), 10_000);
+    await driver.wait(until.elementLocated(By.css('.cards')), 10_000);
   });
 
-  it('turns on a meal that is still before the cutoff', async () => {
-    // The third upcoming day is always at least a day before its cutoff.
-    const boxes = await driver.findElements(By.css('input[data-date]'));
-    const box = boxes[2];
-    const date = await box.getAttribute('data-date');
-    await box.click();
-    await waitForFlash(new RegExp(`Meal turned on for ${date}`));
+  it('recharges the wallet with bKash', async () => {
+    await driver.findElement(By.css('[data-tab="wallet"]')).click();
+    const form = await driver.wait(until.elementLocated(By.css('#recharge')), 10_000);
+    await form.findElement(By.name('amount')).sendKeys('500');
+    await form.findElement(By.css('button')).click();
+    await waitForFlash(/৳500 added to your wallet/);
   });
 
-  it('shows the meal on the bill screen', async () => {
-    await driver.findElement(By.css('[data-tab="bill"]')).click();
-    const summary = await driver.wait(until.elementLocated(By.css('.summary')), 10_000);
-    expect(await summary.getText()).toMatch(/My meals\s*\d+/);
+  it('buys a meal token for tomorrow', async () => {
+    await driver.findElement(By.css('[data-tab="dining"]')).click();
+    const button = await driver.wait(until.elementLocated(By.css('[data-buy="meal"][data-meal="both"]')), 10_000);
+    await button.click();
+    await waitForFlash(/Bought regular token/);
+  });
+
+  it('shows the recharge and the meal in the history', async () => {
+    await driver.findElement(By.css('[data-tab="history"]')).click();
+    await driver.wait(until.elementLocated(By.css('#out table')), 10_000);
+    await driver.wait(async () => /meal/i.test(await driver.findElement(By.css('#out')).getText()), 10_000);
+    const text = await driver.findElement(By.css('#out')).getText();
+    expect(text).toMatch(/recharge/i);
+    expect(text).toMatch(/−৳/);
   });
 
   it('logs out', async () => {

@@ -36,15 +36,16 @@ describe('api client', () => {
   it('sends the bearer token on later requests', async () => {
     storage.setItem('token', 'abc');
     fetchFn.mockResolvedValue(reply(200, []));
-    await api.meals('2026-12');
-    expect(fetchFn).toHaveBeenCalledWith('/api/meals?month=2026-12', expect.objectContaining({
+    await api.myTokens();
+    expect(fetchFn).toHaveBeenCalledWith('/api/tokens', expect.objectContaining({
       headers: expect.objectContaining({ Authorization: 'Bearer abc' }),
     }));
   });
 
   it('throws the server error message', async () => {
-    fetchFn.mockResolvedValue(reply(409, { error: 'The cutoff for this day has passed' }));
-    await expect(api.toggleMeal('2026-12-05', true)).rejects.toThrow('The cutoff for this day has passed');
+    fetchFn.mockResolvedValue(reply(409, { error: 'Not enough balance: ৳40 available' }));
+    await expect(api.buyMeal('both')).rejects.toThrow('Not enough balance: ৳40 available');
+    expect(fetchFn).toHaveBeenCalledWith('/api/tokens/meal', expect.objectContaining({ body: JSON.stringify({ meal: 'both' }) }));
   });
 
   it('falls back to the status code when the body is not JSON', async () => {
@@ -52,11 +53,17 @@ describe('api client', () => {
     await expect(api.notices()).rejects.toThrow('Request failed (502)');
   });
 
+  it('builds the history query from the filters', async () => {
+    fetchFn.mockResolvedValue(reply(200, { items: [], page: 1, pages: 1 }));
+    await api.history({ type: 'meal', page: 2 });
+    expect(fetchFn).toHaveBeenCalledWith('/api/wallet/history?type=meal&page=2', expect.any(Object));
+  });
+
   it('logs out when the token has expired', async () => {
     storage.setItem('token', 'old');
     storage.setItem('user', '{"id":1}');
     fetchFn.mockResolvedValue(reply(401, { error: 'Please log in' }));
-    await expect(api.payments()).rejects.toThrow('Please log in');
+    await expect(api.balance()).rejects.toThrow('Please log in');
     expect(api.currentUser()).toBeNull();
   });
 });

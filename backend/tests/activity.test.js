@@ -11,10 +11,16 @@ describe('activity log (observer)', () => {
   };
 
   it.each([
-    ['meal:toggled', { userId: 3, date: '2026-12-05', isOn: false }, { type: 'meal', message: 'Member #3 turned off the meal for 2026-12-05' }],
+    ['token:purchased', { userId: 3, kind: 'regular', date: '2026-12-05', lunch: true, dinner: true, amount: 80 }, { type: 'token', message: 'Member #3 bought a regular token for 2026-12-05 (lunch + dinner), ৳80' }],
+    ['recharge:requested', { userId: 3, amount: 1000 }, { type: 'recharge', message: 'Member #3 asked for an offline recharge of ৳1000' }],
+    ['recharge:reviewed', { id: 12, status: 'completed' }, { type: 'recharge', message: 'Recharge #12 approved' }],
+    ['recharge:reviewed', { id: 13, status: 'rejected' }, { type: 'recharge', message: 'Recharge #13 rejected' }],
+    ['wallet:recharged', { userId: 3, amount: 500, method: 'bkash' }, { type: 'recharge', message: 'Member #3 recharged ৳500 by bkash' }],
+    ['wallet:transferred', { from: { name: 'Nila' }, to: { name: 'Rafi' }, amount: 100 }, { type: 'transfer', message: 'Nila sent ৳100 to Rafi' }],
+    ['fest:created', { name: 'Mega Fest', date: '2026-12-20', price: 500 }, { type: 'fest', message: 'Fest scheduled: Mega Fest on 2026-12-20, ৳500' }],
+    ['settings:changed', { mealRate: 45, guestRate: 50 }, { type: 'settings', message: 'Rates set: meal ৳45, guest ৳50' }],
     ['expense:added', { item: 'Rice 25kg', amount: 1850 }, { type: 'expense', message: 'Expense: Rice 25kg, ৳1850' }],
     ['notice:posted', { title: 'Feast on Friday' }, { type: 'notice', message: 'Notice: Feast on Friday' }],
-    ['payment:recorded', { userId: 3, amount: 1500, method: 'bkash' }, { type: 'payment', message: 'Member #3 paid ৳1500 by bkash' }],
   ])('records %s', (event, payload, expected) => {
     const { events, repo } = setup();
     events.emit(event, payload);

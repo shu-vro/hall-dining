@@ -7,10 +7,14 @@ import { HttpError, requireRole } from '../lib/http.js';
 export function createUserRepo(db) {
   return {
     findByEmail: async (email) => (await db.select().from(users).where(eq(users.email, email)))[0],
+    findById: async (id) => (await db.select().from(users).where(eq(users.id, id)))[0],
     count: async () => (await db.select({ n: count() }).from(users))[0].n,
     create: async (user) => (await db.insert(users).values(user).returning())[0],
     list: () =>
-      db.select({ id: users.id, name: users.name, email: users.email, role: users.role }).from(users).orderBy(users.name),
+      db
+        .select({ id: users.id, name: users.name, email: users.email, role: users.role, balance: users.balance })
+        .from(users)
+        .orderBy(users.name),
   };
 }
 
