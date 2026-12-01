@@ -8,4 +8,6 @@ export const config = {
   mealCutoffHours: Number(process.env.MEAL_CUTOFF_HOURS ?? 2),
   billingStrategy: process.env.BILLING_STRATEGY ?? 'per-meal',
   fixedCharge: Number(process.env.FIXED_CHARGE ?? 300),
+  staticDir: process.env.STATIC_DIR, // unset in development, where Vite serves the frontend
+
 };

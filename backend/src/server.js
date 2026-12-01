@@ -31,6 +31,12 @@ const services = {
   activity: activityRepo,
 };
 
-createApp({ services, tokenSecret: config.tokenSecret }).listen(config.port, () =>
+const server = createApp({ services, tokenSecret: config.tokenSecret, staticDir: config.staticDir }).listen(config.port, () =>
   console.log(`API listening on :${config.port}`),
 );
+
+// Node runs as PID 1 in the container (no init process), so handle stop signals ourselves
+// or `docker stop` waits 10 seconds and then kills the process.
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => server.close(() => process.exit(0)));
+}
