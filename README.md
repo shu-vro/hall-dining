@@ -1,20 +1,27 @@
 # Hall Dining Management System
 
-A web app for running a university hall dining (mess). Members turn their daily meals on or off,
-the dining manager logs market expenses, and the system splits the month's cost into each
-member's bill and tracks who has paid.
+A web app for running a university hall dining (mess), modelled on how RUET halls sell meal tokens.
+Every member has a prepaid dining wallet. They recharge it (bKash, or cash approved by the manager),
+then buy tomorrow's meal tokens from it before the night cutoff. The manager sees how many plates to
+cook, approves cash recharges, logs market expenses and checks each month's accounts.
 
 ## Modules
 
 | Module | What it does |
 | --- | --- |
 | Users and auth | Register, log in, roles. The first account becomes the manager, the rest are students. |
-| Meals | Turn a day's meal on or off. Changes close at 10 PM the night before. |
+| Wallet | Balance, bKash recharge (adapter, sandbox client), offline recharge requests (one per day, manager approves or rejects), send money to another member (password required), paged and filtered history. |
+| Tokens | Buy tomorrow's meal token (lunch, dinner or both) or a guest token (daily limit), and fest coupons on the day before a fest. Sales close at 10 PM. |
+| Kitchen | Manager sees lunch and dinner counts (members, guests, fest) for any date. |
+| Settings | Manager sets meal rate, guest rate, guest limit and minimum recharge. |
 | Expenses | Manager logs market purchases (date, item, amount). |
-| Billing | Meal rate = month's expenses / month's meals. Bill per member, paid and due. |
-| Payments | Pay through bKash (adapter, sandbox client) or the manager records cash. |
+| Accounts | Monthly token income vs expenses, surplus, money held in wallets, member balances. |
 | Notices | Manager posts notices for all members. |
-| Activity log | Manager sees a feed of meals, expenses, payments and notices as they happen. |
+| Activity log | Manager sees a feed of token sales, recharges, transfers, expenses and notices. |
+
+Money only moves through one ledger function that locks the wallet row, so a balance can never go
+negative (also enforced by a database check constraint) and two quick purchases cannot both spend
+the same taka.
 
 ## Stack
 
@@ -69,9 +76,10 @@ cd frontend && npm install && npm run dev     # web on :5173, proxies /api to :3
 | --- | --- | --- |
 | `DATABASE_URL` | `postgres://dining:dining@localhost:5432/hall_dining` | Postgres connection |
 | `TOKEN_SECRET` | dev value | Secret for signing login tokens. **Set a long random value outside local development.** |
-| `MEAL_CUTOFF_HOURS` | `2` | Hours before midnight when meal changes close |
-| `BILLING_STRATEGY` | `per-meal` | `per-meal` or `fixed-plus-meal` |
-| `FIXED_CHARGE` | `300` | Fixed charge per member for `fixed-plus-meal` |
+| `MEAL_CUTOFF_HOURS` | `2` | Hours before midnight when token sales for the next day close (`0` keeps them open until midnight) |
+
+Rates, the guest limit and the minimum recharge are not environment variables; the manager changes
+them on the Manage tab.
 
 ### Changing the schema
 
