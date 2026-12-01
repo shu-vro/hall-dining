@@ -1,6 +1,83 @@
 # Hall Dining Management System
 
-A web app for running a university hall dining (mess): students turn meals on or off,
-the manager logs market expenses, and the system works out each member's monthly bill.
+A web app for running a university hall dining (mess). Members turn their daily meals on or off,
+the dining manager logs market expenses, and the system splits the month's cost into each
+member's bill and tracks who has paid.
 
-Work in progress.
+## Modules
+
+| Module | What it does |
+| --- | --- |
+| Users and auth | Register, log in, roles. The first account becomes the manager, the rest are students. |
+| Meals | Turn a day's meal on or off. Changes close at 10 PM the night before. |
+| Expenses | Manager logs market purchases (date, item, amount). |
+| Billing | Meal rate = month's expenses / month's meals. Bill per member, paid and due. |
+| Payments | Pay through bKash (adapter, sandbox client) or the manager records cash. |
+| Notices | Manager posts notices for all members. |
+| Activity log | Manager sees a feed of meals, expenses, payments and notices as they happen. |
+
+## Stack
+
+- **Frontend:** vanilla JavaScript with Vite
+- **Backend:** Node.js, Express 5
+- **Database:** PostgreSQL 16, queries and schema with Drizzle ORM
+- **Tests:** Vitest (unit, with mocks), Selenium WebDriver (end to end)
+- **Containers:** Docker Compose runs Postgres, the API and the web app
+- **CI:** GitHub Actions
+
+## Running it
+
+With Docker (everything in containers):
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8080. Register once to create the manager account, then register members.
+
+Postgres runs the Drizzle migration in `backend/drizzle/` the first time its data volume is created.
+To start over with an empty database: `docker compose down -v`.
+
+For development (hot reload), run only the database in Docker:
+
+```bash
+docker compose up -d db
+cd backend && npm install && npm run dev      # API on :3000
+cd frontend && npm install && npm run dev     # web on :5173, proxies /api to :3000
+```
+
+### Configuration
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgres://dining:dining@localhost:5432/hall_dining` | Postgres connection |
+| `TOKEN_SECRET` | dev value | Secret for signing login tokens. **Set a long random value outside local development.** |
+| `MEAL_CUTOFF_HOURS` | `2` | Hours before midnight when meal changes close |
+| `BILLING_STRATEGY` | `per-meal` | `per-meal` or `fixed-plus-meal` |
+| `FIXED_CHARGE` | `300` | Fixed charge per member for `fixed-plus-meal` |
+
+### Changing the schema
+
+Edit `backend/src/db/schema.js`, then run `npm run db:generate` in `backend/` to create a new migration.
+
+## Tests
+
+```bash
+cd backend && npm test          # unit tests
+cd backend && npm run coverage  # with coverage report
+cd frontend && npm test
+cd frontend && npm run e2e      # Selenium; needs `docker compose up` and Chrome
+```
+
+Unit tests never touch a real database or network: repositories, the bKash client, `fetch`,
+`localStorage` and the clock are all replaced with mocks.
+
+## Git workflow
+
+- `main` only receives merges; work happens on short-lived branches.
+- Branch names: `feature/<module>`, `fix/<short-description>`, `ci/<topic>`, `docs/<topic>`.
+- Commits follow Conventional Commits: `feat`, `fix`, `test`, `chore`, `ci`, `docs`.
+- Tests are committed before the code that makes them pass.
+
+See [docs/design.md](docs/design.md) for the design patterns and [docs/development-notes.md](docs/development-notes.md)
+for the merge conflict and bugs found during development.
