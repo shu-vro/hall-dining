@@ -1,0 +1,11 @@
+# Allowlist: send only what the Dockerfile copies, so the build context stays tiny
+# and local node_modules, dist or coverage folders can never end up in an image.
+*
+!backend/package.json
+!backend/package-lock.json
+!backend/src
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src
