@@ -46,6 +46,7 @@ export function createApi({ fetchFn = (...args) => fetch(...args), storage = loc
     fests: () => request('/tokens/fests'),
     createFest: (fest) => request('/tokens/fests', { method: 'POST', body: fest }),
     kitchen: (date) => request(`/tokens/kitchen?date=${date}`),
+    soldTokens: (date) => request(`/tokens/sold?date=${date}`),
 
     report: (month) => request(`/reports/${month}`),
     expenses: (month) => request(`/expenses?month=${month}`),

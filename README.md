@@ -12,7 +12,7 @@ cook, approves cash recharges, logs market expenses and checks each month's acco
 | Users and auth | Register, log in, roles. The first account becomes the manager, the rest are students. |
 | Wallet | Balance, bKash recharge (adapter, sandbox client), offline recharge requests (one per day, manager approves or rejects), send money to another member (password required), paged and filtered history. |
 | Tokens | Buy tomorrow's meal token (lunch, dinner or both) or a guest token (daily limit), and fest coupons on the day before a fest. Sales close at 10 PM. |
-| Kitchen | Manager sees lunch and dinner counts (members, guests, fest) for any date. |
+| Kitchen | Manager sees lunch and dinner counts (members, guests, fest) for any date, and a "Today's tokens" list of every token bought that day and by whom. |
 | Settings | Manager sets meal rate, guest rate, guest limit and minimum recharge. |
 | Expenses | Manager logs market purchases (date, item, amount). |
 | Accounts | Monthly token income vs expenses, surplus, money held in wallets, member balances. |

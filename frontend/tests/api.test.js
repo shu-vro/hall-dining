@@ -59,6 +59,12 @@ describe('api client', () => {
     expect(fetchFn).toHaveBeenCalledWith('/api/wallet/history?type=meal&page=2', expect.any(Object));
   });
 
+  it("asks for a day's sold tokens", async () => {
+    fetchFn.mockResolvedValue(reply(200, { items: [] }));
+    await api.soldTokens('2026-12-02');
+    expect(fetchFn).toHaveBeenCalledWith('/api/tokens/sold?date=2026-12-02', expect.any(Object));
+  });
+
   it('logs out when the token has expired', async () => {
     storage.setItem('token', 'old');
     storage.setItem('user', '{"id":1}');

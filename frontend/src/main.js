@@ -1,6 +1,6 @@
 import './style.css';
 import { createApi } from './api.js';
-import { formatTaka, currentMonth, upcomingDays, escapeHtml as esc } from './format.js';
+import { formatTaka, currentMonth, upcomingDays, toISODate, escapeHtml as esc } from './format.js';
 
 const api = createApi();
 const app = document.querySelector('#app');
@@ -220,6 +220,36 @@ const views = {
     await show(upcomingDays(1)[0]);
   },
 
+  // Who bought which token today (or on another day), newest first.
+  async sold(view) {
+    const today = toISODate(new Date());
+    view.innerHTML = `
+      <h2>Today's tokens</h2>
+      <p class="hint">Every token bought on the chosen day and who bought it. The "For" column is the day the meal is served.</p>
+      <label>Bought on <input type="date" id="date" value="${today}" max="${today}"></label>
+      <div id="out"></div>`;
+    const show = async (date) => {
+      const { count, total, items } = await api.soldTokens(date);
+      view.querySelector('#out').innerHTML = `
+        <div class="cards">
+          <div class="card"><small>Tokens sold</small><strong>${count}</strong></div>
+          <div class="card"><small>Taken from wallets</small><strong>${formatTaka(total)}</strong></div>
+        </div>
+        <table><thead><tr><th>Time</th><th>Member</th><th>Type</th><th>For</th><th>Meals</th><th>Price</th></tr></thead><tbody>
+          ${items
+            .map(
+              (t) => `<tr><td>${new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
+                <td>${esc(t.name)}<br><small>${esc(t.email)}</small></td><td><span class="tag">${t.kind}</span></td>
+                <td>${t.date}</td><td>${mealLabel(t)}</td><td>${formatTaka(t.amount)}</td></tr>`,
+            )
+            .join('')}
+        </tbody></table>
+        ${items.length ? '' : '<p class="hint">No tokens bought on this day.</p>'}`;
+    };
+    view.querySelector('#date').onchange = attempt((e) => show(e.target.value));
+    await show(today);
+  },
+
   async approvals(view) {
     const requests = await api.pendingRecharges();
     view.innerHTML = `
@@ -376,7 +406,7 @@ function render() {
 
   const tabs = [['dining', 'Dining'], ['wallet', 'Wallet'], ['history', 'History'], ['notices', 'Notices']];
   if (user.role === 'manager') {
-    tabs.push(['kitchen', 'Kitchen'], ['approvals', 'Approvals'], ['expenses', 'Expenses'], ['accounts', 'Accounts'], ['manage', 'Manage'], ['activity', 'Activity']);
+    tabs.push(['kitchen', 'Kitchen'], ['sold', "Today's tokens"], ['approvals', 'Approvals'], ['expenses', 'Expenses'], ['accounts', 'Accounts'], ['manage', 'Manage'], ['activity', 'Activity']);
   }
   if (!tabs.some(([id]) => id === tab)) tab = 'dining';
 
