@@ -15,6 +15,7 @@ describe('token service', () => {
       createFest: vi.fn(async (f) => ({ id: 5, ...f })),
       listForUser: vi.fn(),
       kitchenCount: vi.fn(),
+      soldBetween: vi.fn(),
     };
     events = { emit: vi.fn() };
     now = new Date(2026, 11, 2, 18, 0); // 2 Dec, 6 PM; tomorrow is 3 Dec
@@ -150,6 +151,26 @@ describe('token service', () => {
       repo.kitchenCount.mockResolvedValue([]);
       expect((await service.kitchen()).date).toBe('2026-12-03');
       await expect(service.kitchen('soon')).rejects.toMatchObject({ status: 400 });
+    });
+  });
+
+  describe("today's tokens (manager)", () => {
+    const sold = [
+      { id: 7, name: 'Nila', email: 'n@ruet.ac.bd', kind: 'regular', date: '2026-12-03', lunch: true, dinner: true, amount: 80, createdAt: new Date() },
+      { id: 8, name: 'Rafi', email: 'r@ruet.ac.bd', kind: 'guest', date: '2026-12-03', lunch: false, dinner: true, amount: 50, createdAt: new Date() },
+    ];
+
+    it('lists tokens bought today with the buyer and totals', async () => {
+      repo.soldBetween.mockResolvedValue(sold);
+      const result = await service.sold();
+      expect(repo.soldBetween).toHaveBeenCalledWith(new Date(2026, 11, 2), new Date(2026, 11, 3));
+      expect(result).toEqual({ date: '2026-12-02', count: 2, total: 130, items: sold });
+    });
+
+    it('takes another day and validates it', async () => {
+      repo.soldBetween.mockResolvedValue([]);
+      expect(await service.sold('2026-12-01')).toEqual({ date: '2026-12-01', count: 0, total: 0, items: [] });
+      await expect(service.sold('yesterday')).rejects.toMatchObject({ status: 400 });
     });
   });
 });

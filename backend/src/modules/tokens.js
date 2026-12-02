@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { and, eq, gte, desc, count, sql } from 'drizzle-orm';
-import { mealTokens, fests } from '../db/schema.js';
+import { and, eq, gte, lt, desc, count, sql } from 'drizzle-orm';
+import { mealTokens, fests, users } from '../db/schema.js';
 import { HttpError, requireRole } from '../lib/http.js';
 import { moveMoney } from '../lib/ledger.js';
 import { addDays, cutoffFor, isDate, toISODate } from '../lib/dates.js';
@@ -56,6 +56,25 @@ export function createTokenRepo(db) {
         .from(fests)
         .where(gte(fests.date, today))
         .orderBy(fests.date),
+
+    // Tokens bought between two instants, with who bought them. Newest first.
+    soldBetween: (from, to) =>
+      db
+        .select({
+          id: mealTokens.id,
+          name: users.name,
+          email: users.email,
+          kind: mealTokens.kind,
+          date: mealTokens.date,
+          lunch: mealTokens.lunch,
+          dinner: mealTokens.dinner,
+          amount: mealTokens.amount,
+          createdAt: mealTokens.createdAt,
+        })
+        .from(mealTokens)
+        .innerJoin(users, eq(users.id, mealTokens.userId))
+        .where(and(gte(mealTokens.createdAt, from), lt(mealTokens.createdAt, to)))
+        .orderBy(desc(mealTokens.createdAt)),
 
     findFest: async (id) => (await db.select().from(fests).where(eq(fests.id, id)))[0],
 
@@ -167,6 +186,14 @@ export function createTokenService({ repo, settings, events, clock = () => new D
     },
 
     listFests: () => repo.upcomingFests(today()),
+
+    // Manager's list of tokens bought on a day (default today) and by whom.
+    async sold(day = today()) {
+      if (!isDate(day)) throw new HttpError(400, 'Date must look like YYYY-MM-DD');
+      // Local midnight to local midnight, in the server's time zone (Asia/Dhaka in Docker).
+      const items = await repo.soldBetween(new Date(`${day}T00:00:00`), new Date(`${addDays(day, 1)}T00:00:00`));
+      return { date: day, count: items.length, total: items.reduce((sum, t) => sum + t.amount, 0), items };
+    },
   };
 }
 
@@ -181,5 +208,6 @@ export function tokensRouter(service, auth) {
   r.get('/fests', async (req, res) => res.json(await service.listFests()));
   r.post('/fests', requireRole('manager'), async (req, res) => res.status(201).json(await service.createFest(req.user.id, req.body ?? {})));
   r.get('/kitchen', requireRole('manager'), async (req, res) => res.json(await service.kitchen(req.query.date)));
+  r.get('/sold', requireRole('manager'), async (req, res) => res.json(await service.sold(req.query.date)));
   return r;
 }

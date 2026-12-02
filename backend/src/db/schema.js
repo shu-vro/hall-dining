@@ -12,7 +12,7 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     role: text('role').notNull().default('student'), // 'student' | 'manager'
     balance: integer('balance').notNull().default(0), // dining wallet
-    createdAt: timestamp('created_at').notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   // Last line of defence: the database itself refuses a negative wallet.
   (t) => [check('balance_not_negative', sql`${t.balance} >= 0`)],
@@ -49,7 +49,7 @@ export const mealTokens = pgTable(
     dinner: boolean('dinner').notNull(),
     festId: integer('fest_id').references(() => fests.id),
     amount: integer('amount').notNull(),
-    createdAt: timestamp('created_at').notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique().on(t.userId, t.date, t.kind)],
 );
@@ -67,7 +67,7 @@ export const walletTransactions = pgTable('wallet_transactions', {
   reference: text('reference'),
   counterpartyId: integer('counterparty_id').references(() => users.id),
   reviewedBy: integer('reviewed_by').references(() => users.id),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const expenses = pgTable('expenses', {
@@ -76,7 +76,7 @@ export const expenses = pgTable('expenses', {
   item: text('item').notNull(),
   amount: integer('amount').notNull(),
   addedBy: integer('added_by').notNull().references(() => users.id),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const notices = pgTable('notices', {
@@ -84,12 +84,12 @@ export const notices = pgTable('notices', {
   title: text('title').notNull(),
   body: text('body').notNull(),
   postedBy: integer('posted_by').notNull().references(() => users.id),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const activity = pgTable('activity', {
   id: serial('id').primaryKey(),
   type: text('type').notNull(),
   message: text('message').notNull(),
-  createdAt: timestamp('created_at').notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
